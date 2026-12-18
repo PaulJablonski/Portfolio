@@ -437,11 +437,12 @@ Object.assign(PROJECT_DATA, {
     icon: 'icons/Opticent.svg',
     date: 'Opticent · Systems Engineer',
     github: '',
-    tags: ['SolidWorks', 'Optomechanics', 'Enclosure Design'],
+    tags: ['Wiring Harness', 'Documentation', 'Systems Engineering'],
     body: `
     <div class="expand-section">
       <h4>Overview</h4>
       <p>AuroraR4 is Opticent\u2019s retinal OCT imaging system. It shares the AuroraC4\u2019s workstation platform: a height-adjustable table beside a cabinet that houses the electronics.</p>
+      <p>On this system I contributed to the wiring harness design and the overall system documentation.</p>
     </div>
     <figure class="expand-figure full-width">
       <img src="experience/aurorar4-1b.webp" alt="AuroraR4 on its workstation">
@@ -608,7 +609,7 @@ const PROJECT_LIST = [
   { key: 'aurorac4',      cat: 'work',     img: 'experience/aurorac4-1b.webp',
     summary: 'New sample arm, mounting frame, enclosure and fixation light for a human corneal OCT system.' },
   { key: 'aurorar4',      cat: 'work',     img: 'experience/aurorar4-1b.webp',
-    summary: 'Opticent\u2019s retinal OCT system, built on the same workstation platform as the AuroraC4.' },
+    summary: 'Opticent\u2019s retinal OCT system, where I worked on the wiring harness and system documentation.' },
   { key: 'halom400',      cat: 'work',     img: 'experience/halom400-shell-b.webp',
     summary: 'System design outside the optics for a new metrology system: power, cooling, enclosure and I/O.' },
   { key: 'nuretina',      cat: 'work',     img: 'experience/northwestern-a.webp',
@@ -619,7 +620,7 @@ const PROJECT_LIST = [
     summary: 'A real-time granular synthesis VST3 plugin built in C++ with the JUCE framework.' },
   { key: 'security',      cat: 'school',   img: 'projects/android_single.png',
     summary: 'An Android security system that stores only the people in each frame, not the whole frame.' },
-  { key: 'cattoy',        cat: 'school',   img: 'projects/laser_cad.png',
+  { key: 'cattoy',        cat: 'school',   img: 'previews/cattoy-drawing.webp',
     summary: 'A mouse-shaped robotic cat toy with a custom PCB, laser ranging and voice commands.' },
   { key: 'teensyxy2',     cat: 'work',     img: 'experience/txy2-a.webp',
     summary: 'A Teensy-based PCB for XY2 digital communication that replaces a $2,000 NI DAQ.' },
