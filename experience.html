@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Experience - Paul Jablonski</title>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+  <meta property="og:image" content="Preview.png">
+  <meta name="theme-color" content="#111111">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="mobile.css?v=5">
+  <link rel="stylesheet" href="projects-grid.css?v=5">
+</head>
+
+<body data-page="experience">
+
+  <!-- Mobile top bar (hidden on desktop via CSS) -->
+  <div class="mobile-topbar" style="display:none;">
+    <a class="topbar-name" href="index.html">Paul Jablonski</a>
+
+    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+      <button class="dropdown-trigger" id="dropdownTrigger" aria-haspopup="true" aria-expanded="false">
+        <span id="currentSectionLabel">Experience</span>
+        <!-- Chevron -->
+        <svg class="chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="dropdown-menu" id="dropdownMenu" role="menu">
+        <a href="index.html" data-page="home" role="menuitem" class="">Home</a>
+        <a href="projects.html" data-page="projects" role="menuitem" class="">Projects</a>
+        <a href="experience.html" data-page="experience" role="menuitem" class="active" aria-current="page">Experience</a>
+        <a href="education.html" data-page="education" role="menuitem" class="">Education</a>
+        <a href="contact.html" data-page="contact" role="menuitem" class="">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile drawer nav (hidden on desktop via CSS) -->
+  <nav class="mobile-drawer" id="mobileDrawer" style="display:none;">
+    <a href="index.html" class="mobile-nav-link" data-page="home">Home</a>
+    <a href="projects.html" class="mobile-nav-link" data-page="projects">Projects</a>
+    <a href="experience.html" class="mobile-nav-link active" data-page="experience" aria-current="page">Experience</a>
+    <a href="education.html" class="mobile-nav-link" data-page="education">Education</a>
+    <a href="contact.html" class="mobile-nav-link" data-page="contact">Contact</a>
+  </nav>
+
+  <div id="animation-background"></div>
+
+  <!-- Fixed left nav: one page per link -->
+  <nav class="side-nav">
+    <a class="site-name" href="index.html">Paul Jablonski</a>
+    <ul>
+      <li>
+        <a href="index.html" class="nav-link" data-page="home">Home</a>
+        <div class="nav-preview" data-preview="home">
+          <img src="nav-previews/home.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="projects.html" class="nav-link" data-page="projects">Projects</a>
+        <div class="nav-preview" data-preview="projects">
+          <img src="nav-previews/projects.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="experience.html" class="nav-link active" data-page="experience" aria-current="page">Experience</a>
+        <div class="nav-preview visible" data-preview="experience">
+          <img src="nav-previews/experience.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="education.html" class="nav-link" data-page="education">Education</a>
+        <div class="nav-preview" data-preview="education">
+          <img src="nav-previews/education.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="contact.html" class="nav-link" data-page="contact">Contact</a>
+        <div class="nav-preview" data-preview="contact">
+          <img src="nav-previews/contact.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="section-inner experience-section-inner">
+        <h1 class="pg-heading">Experience</h1>
+        <!-- One card per job; each opens the Projects page filtered to that job's work -->
+        <div class="xp">
+          <a class="xp-card" href="projects.html?job=opticent" data-job="opticent">
+            <div class="pg-frame" style="--bg: url('experience/aurorac4-1b.webp')"><img class="pg-img" src="experience/aurorac4-1b.webp" alt="AuroraC4 corneal OCT system render"></div>
+            <div class="xp-body">
+              <div class="xp-top">
+                <img class="xp-logo" src="icons/Opticent.svg" alt="">
+                <div>
+                  <h2 class="xp-role">Systems Engineer</h2>
+                  <p class="xp-org">Opticent · Oct 2025 – Present</p>
+                </div>
+              </div>
+              <p class="xp-sum">Leading the mechanical redesign of our OCT imaging systems, plus the hardware, harnessing and branding around them.</p>
+              <span class="xp-link">View <span class="xp-count">projects</span> &rarr;</span>
+            </div>
+          </a>
+          <a class="xp-card" href="projects.html?job=northwestern" data-job="northwestern">
+            <div class="pg-frame" style="--bg: url('experience/northwestern-a.webp')"><img class="pg-img" src="experience/northwestern-a.webp" alt="Closed-loop retinal stimulation platform render"></div>
+            <div class="xp-body">
+              <div class="xp-top">
+                <img class="xp-logo" src="icons/NU.svg" alt="">
+                <div>
+                  <h2 class="xp-role">Research Technologist II</h2>
+                  <p class="xp-org">Northwestern University · Mar 2026 – Present · Part-time</p>
+                </div>
+              </div>
+              <p class="xp-sum">Supporting biomedical engineering PhD research with CAD and optical design for visible-light imaging.</p>
+              <span class="xp-link">View <span class="xp-count">projects</span> &rarr;</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <div class="copyright">&copy; Paul Jablonski</div>
+
+  <script src="animation.js?v=3"></script>
+  <script src="nav.js?v=1"></script>
+
+  <script src="projects-data.js?v=4"></script>
+  <script src="projects-grid.js?v=2"></script>
+</body>
+</html>

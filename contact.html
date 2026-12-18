@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Contact - Paul Jablonski</title>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+  <meta property="og:image" content="Preview.png">
+  <meta name="theme-color" content="#111111">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="mobile.css?v=5">
+</head>
+
+<body data-page="contact">
+
+  <!-- Mobile top bar (hidden on desktop via CSS) -->
+  <div class="mobile-topbar" style="display:none;">
+    <a class="topbar-name" href="index.html">Paul Jablonski</a>
+
+    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+      <button class="dropdown-trigger" id="dropdownTrigger" aria-haspopup="true" aria-expanded="false">
+        <span id="currentSectionLabel">Contact</span>
+        <!-- Chevron -->
+        <svg class="chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="dropdown-menu" id="dropdownMenu" role="menu">
+        <a href="index.html" data-page="home" role="menuitem" class="">Home</a>
+        <a href="projects.html" data-page="projects" role="menuitem" class="">Projects</a>
+        <a href="experience.html" data-page="experience" role="menuitem" class="">Experience</a>
+        <a href="education.html" data-page="education" role="menuitem" class="">Education</a>
+        <a href="contact.html" data-page="contact" role="menuitem" class="active" aria-current="page">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile drawer nav (hidden on desktop via CSS) -->
+  <nav class="mobile-drawer" id="mobileDrawer" style="display:none;">
+    <a href="index.html" class="mobile-nav-link" data-page="home">Home</a>
+    <a href="projects.html" class="mobile-nav-link" data-page="projects">Projects</a>
+    <a href="experience.html" class="mobile-nav-link" data-page="experience">Experience</a>
+    <a href="education.html" class="mobile-nav-link" data-page="education">Education</a>
+    <a href="contact.html" class="mobile-nav-link active" data-page="contact" aria-current="page">Contact</a>
+  </nav>
+
+  <div id="animation-background"></div>
+
+  <!-- Fixed left nav: one page per link -->
+  <nav class="side-nav">
+    <a class="site-name" href="index.html">Paul Jablonski</a>
+    <ul>
+      <li>
+        <a href="index.html" class="nav-link" data-page="home">Home</a>
+        <div class="nav-preview" data-preview="home">
+          <img src="nav-previews/home.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="projects.html" class="nav-link" data-page="projects">Projects</a>
+        <div class="nav-preview" data-preview="projects">
+          <img src="nav-previews/projects.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="experience.html" class="nav-link" data-page="experience">Experience</a>
+        <div class="nav-preview" data-preview="experience">
+          <img src="nav-previews/experience.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="education.html" class="nav-link" data-page="education">Education</a>
+        <div class="nav-preview" data-preview="education">
+          <img src="nav-previews/education.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+      <li>
+        <a href="contact.html" class="nav-link active" data-page="contact" aria-current="page">Contact</a>
+        <div class="nav-preview visible" data-preview="contact">
+          <img src="nav-previews/contact.jpg" alt=""
+               onerror="this.style.display='none'">
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="main">
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-inner">
+        <h1 class="page-title">Contact</h1>
+        <p class="page-lede">Email is the best way to reach me.</p>
+        <div class="contact-cards">
+
+          <a href="mailto:pauljohnjablonski@gmail.com" class="contact-card is-preferred">
+            <div class="contact-card-top">
+              <div class="contact-title">
+                <div class="card-icon"><img src="icons/Email.svg" alt=""></div>
+                <span class="contact-label">Email</span>
+              </div>
+              <span class="contact-badge">Preferred</span>
+            </div>
+            <span class="contact-text"><span class="__cf_email__" data-cfemail="621203170e080d0a0c0803000e0d0c11090b22050f030b0e4c010d0f">pauljohnjablonski@gmail.com</span></span>
+          </a>
+
+          <a href="https://www.linkedin.com/in/pauljohnjablonski/" target="_blank" rel="noopener" class="contact-card">
+            <div class="contact-card-top">
+              <div class="contact-title">
+                <div class="card-icon"><img src="icons/LinkedIn.svg" alt=""></div>
+                <span class="contact-label">LinkedIn</span>
+              </div>
+            </div>
+            <span class="contact-text">pauljohnjablonski</span>
+          </a>
+
+          <a href="tel:+12248752504" class="contact-card">
+            <div class="contact-card-top">
+              <div class="contact-title">
+                <div class="card-icon"><img src="icons/Number.svg" alt=""></div>
+                <span class="contact-label">Phone</span>
+              </div>
+            </div>
+            <span class="contact-text">(224) 875-2504</span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="copyright">&copy; Paul Jablonski</div>
+
+  <script src="animation.js?v=3"></script>
+  <script src="nav.js?v=1"></script>
+</body>
+</html>

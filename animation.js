@@ -1,217 +1,187 @@
-let scene, camera, renderer, particles;
-const particleCount = 7000;
-let mouse = new THREE.Vector2(0, 0);
-let target = new THREE.Vector2(0, 0);
+/* ══════════════════════════════════════════════
+   BACKGROUND: a silk ribbon of light
+   One full-screen shader draws a ribbon made of many hair-thin lines. The
+   ribbon slowly drifts, folds over itself and twists, a bit like the
+   PlayStation menu waves. The cursor gently pulls the nearby part of the
+   ribbon toward it. Everything is computed per pixel on the GPU.
+   ══════════════════════════════════════════════ */
+(function () {
+  const container = document.getElementById('animation-background');
+  if (!container || typeof THREE === 'undefined') return;
 
-// New variables for the loading state
-let isLoaded = false;
-let loadProgress = 0.0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
 
-function init() {
-    scene = new THREE.Scene();
-    
-    const container = document.getElementById('animation-background');
-    const aspect = container.clientWidth / container.clientHeight;
-    const frustumSize = 30;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
+  } catch (e) {
+    return; // no WebGL: the plain background colour is fine
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setClearColor(0x111111, 1);
+  container.appendChild(renderer.domElement);
 
-    camera = new THREE.OrthographicCamera(
-        frustumSize * aspect / -2,
-        frustumSize * aspect / 2,
-        frustumSize / 2,
-        frustumSize / -2,
-        1,
-        1000
-    );
-    camera.position.z = 10;
-    
-    renderer = new THREE.WebGLRenderer({ 
-        alpha: true,
-        antialias: true 
-    });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setClearColor(0x000000, 0);
-    
-    container.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    const geometry = new THREE.BufferGeometry();
-    const positions = [];
-    const opacities = [];
-    const sizes = [];
-    const randoms = [];
+  const uniforms = {
+    uTime:   { value: 0 },
+    uRes:    { value: new THREE.Vector2(1, 1) },
+    uMouse:  { value: new THREE.Vector2(-10, -10) },  // in the shader's x/y space
+    uPull:   { value: 0 },
+    uReveal: { value: 0 },                              // 0 → 1: the ribbon draws itself in
+  };
 
-    const spreadX = frustumSize * aspect;
-    const spreadY = frustumSize;
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: /* glsl */`
+      void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
+    `,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      uniform float uTime, uPull, uReveal;
+      uniform vec2 uRes, uMouse;
 
-    for (let i = 0; i < particleCount; i++) {
-        const x = (Math.random() - 0.5) * spreadX;
-        const y = (Math.random() - 0.5) * spreadY;
-        const z = (Math.random() - 0.5) * 2;
-        
-        positions.push(x, y, z);
-        opacities.push(Math.random() * 0.3 + 0.2);
-        sizes.push(Math.random() * 0.04 + 0.02);
-        randoms.push(
-            Math.random() * 2 - 1,
-            Math.random() * 2 - 1,
-            Math.random()
-        );
-    }
+      const int LINES = 28;
 
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('opacity', new THREE.Float32BufferAttribute(opacities, 1));
-    geometry.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
-    geometry.setAttribute('random', new THREE.Float32BufferAttribute(randoms, 3));
+      // Centre line, width and twist of a ribbon at horizontal position x
+      float centre(float x, float t, float seed) {
+        return 0.50
+          + 0.13 * sin(x * 1.10 + t * 0.110 + seed)
+          + 0.05 * sin(x * 2.30 - t * 0.075 + seed * 2.0)
+          + 0.02 * sin(x * 4.10 + t * 0.050);
+      }
+      float spread(float x, float t, float seed) {
+        // crosses zero now and then, which is where the ribbon twists
+        return 0.16 * sin(x * 0.85 - t * 0.090 + seed * 1.7) + 0.03 * sin(x * 2.6 + t * 0.06);
+      }
 
-    const material = new THREE.ShaderMaterial({
-        transparent: true,
-        uniforms: {
-            time: { value: 0 },
-            mouse: { value: new THREE.Vector2(0, 0) },
-            uLoadProgress: { value: 0.0 } // Added uniform
-        },
-        vertexShader: `
-            attribute float opacity;
-            attribute float size;
-            attribute vec3 random;
-            
-            uniform float time;
-            uniform vec2 mouse;
-            uniform float uLoadProgress;
-            
-            varying float vOpacity;
-            
-            void main() {
-                vOpacity = opacity;
-                
-                vec3 pos = position;
-                
-                // --- Loading Swirl Logic ---
-                // Calculate a circular pattern using the random values
-                float angle = (random.x * 6.28318) + (time * (1.2 + random.z * 1.5));
-                float radius = (abs(random.y) * 4.0 + random.z * 1.5) + 0.8;
-                float wobble = sin(time * 2.0 + random.z * 8.0) * 0.4;
-                radius += wobble;
-                vec3 swirlPos = vec3(cos(angle) * radius, sin(angle) * radius + sin(time + random.x * 5.0) * 0.3, pos.z);
-                
-                float isLoose = step(0.8, random.z); // ~20% are loose
-                vec3 frozenPos = vec3(random.x * 12.0, random.y * 8.0, pos.z); // float in place
-                vec3 blended = mix(swirlPos, pos, uLoadProgress);
-                pos = mix(blended, frozenPos, isLoose);
-                
-                // Easing between the swirl state (0.0) and the resting scatter state (1.0)
-                pos = mix(swirlPos, pos, uLoadProgress);
-                // ---------------------------
-                
-                float dist = distance(mouse, pos.xy);
-                
-                // Apply subtle wave movement
-                float movement = sin(time * 0.5 + random.z * 12.28) * 0.1;
-                pos.x += movement * random.x;
-                pos.y += movement * random.y;
-                
-                // Mouse influence (scaled by uLoadProgress so it doesn't affect the initial swirl)
-                float mouseInfluence = (1.0 - min(dist * 0.1, 1.2)) * uLoadProgress;
-                vec2 mouseDir = normalize(pos.xy - mouse);
-                pos.xy += mouseDir * mouseInfluence * 0.5;
-                
-                vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-                gl_PointSize = size * (300.0 / -mvPosition.z);
-                gl_Position = projectionMatrix * mvPosition;
-            }
-        `,
-        fragmentShader: `
-            varying float vOpacity;
-            
-            void main() {
-                float dist = length(gl_PointCoord - vec2(0.5));
-                if (dist > 0.5) discard;
-                
-                float glow = 1.0 - smoothstep(0.0, 0.5, dist);
-                glow = pow(glow, 1.5); 
-                
-                float alpha = glow * vOpacity;
-                gl_FragColor = vec4(1.0, 1.0, 1.0, alpha * 1.2);
-            }
-        `
-    });
+      float ribbon(vec2 p, float t, float seed, float pxw) {
+        float c = centre(p.x, t, seed);
+        float s = spread(p.x, t, seed);
 
-    particles = new THREE.Points(geometry, material);
-    scene.add(particles);
+        // the cursor bends the part of the ribbon near it, softly
+        float near = exp(-pow((p.x - uMouse.x) * 2.2, 2.0)) * uPull;
+        c += (uMouse.y - c) * near * 0.22;
 
-    window.addEventListener('resize', onWindowResize, false);
-    document.addEventListener('mousemove', onMouseMove, false);
-}
+        float lines = 0.0;
+        for (int k = 0; k < LINES; k++) {
+          float f = float(k) / float(LINES - 1) - 0.5;          // -0.5 .. 0.5 across the ribbon
+          float y = c + f * s + 0.012 * sin(p.x * 3.0 + f * 6.0 + t * 0.2);
+          float d = abs(p.y - y) / pxw;                         // distance in pixels
+          float edge = 1.0 - abs(f) * 1.4;                      // middle lines a bit brighter
+          lines += exp(-d * d * 0.9) * (0.35 + 0.65 * edge);
+        }
+        // a wide, soft halo around the ribbon
+        float halo = exp(-pow((p.y - c) / (abs(s) * 0.6 + 0.06), 2.0));
+        return lines * 0.13 + halo * 0.05;
+      }
 
-function onMouseMove(event) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    const frustumSize = 30;
-    const aspect = rect.width / rect.height;
-    
-    target.x = ((event.clientX - rect.left) / rect.width * 2 - 1) * (frustumSize * aspect / 2);
-    target.y = (-(event.clientY - rect.top) / rect.height * 2 + 1) * (frustumSize / 2);
-}
+      void main() {
+        vec2 p = gl_FragCoord.xy / uRes.y;        // y: 0..1, x: 0..aspect
+        float aspect = uRes.x / uRes.y;
+        float pxw = 1.0 / uRes.y;
+        float t = uTime;
 
-function onWindowResize() {
-    const container = document.getElementById('animation-background');
-    const aspect = container.clientWidth / container.clientHeight;
-    const frustumSize = 30;
+        // two ribbons: a main one and a fainter one drifting the other way
+        float a = ribbon(p, t, 0.0, pxw);
+        float b = ribbon(vec2(p.x, p.y + 0.08), t * 0.8 + 40.0, 3.1, pxw) * 0.45;
 
-    camera.left = frustumSize * aspect / -2;
-    camera.right = frustumSize * aspect / 2;
-    camera.top = frustumSize / 2;
-    camera.bottom = frustumSize / -2;
-    
-    camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
-}
+        // draw in from the left when the page opens; fade at the screen edges
+        float reveal = smoothstep(uReveal * (aspect + 0.6) - 0.6, uReveal * (aspect + 0.6) - 0.1, p.x);
+        float fadeX = smoothstep(0.0, 0.25, p.x) * smoothstep(aspect, aspect - 0.25, p.x);
+        float light = (a + b) * (1.0 - reveal) * fadeX;
 
-function animate() {
-    requestAnimationFrame(animate);
-    
-    // Ease the load progress towards 1.0 to create the outward burst
-    if (isLoaded && loadProgress < 1.0) {
-        // Higher multiplier (e.g., 0.04) = faster burst
-        loadProgress += (1.0 - loadProgress) * 0.008;
-        if (loadProgress > 0.999) loadProgress = 1.0;
-    }
-    
-    mouse.x += (target.x - mouse.x) * 0.1;
-    mouse.y += (target.y - mouse.y) * 0.1;
-    
-    if (particles) {
-        particles.material.uniforms.time.value = performance.now() * 0.001;
-        particles.material.uniforms.mouse.value = mouse;
-        particles.material.uniforms.uLoadProgress.value = loadProgress;
-    }
-    
+        vec3 base = vec3(0.067);                                     // #111
+        vec3 tint = mix(vec3(0.62, 0.72, 1.0), vec3(0.85, 0.80, 1.0), p.x / aspect);
+        vec3 col = base + tint * light;
+
+        // the faintest vignette so the centre feels lit
+        float v = length((gl_FragCoord.xy / uRes) - 0.5);
+        col *= 1.0 - v * 0.25;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+  // ── Pointer ────────────────────────────────────────────────────────────
+  let pointerInside = false;
+  const mouseTarget = new THREE.Vector2(-10, -10);
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const h = window.innerHeight;
+    mouseTarget.set(e.clientX / h, 1 - e.clientY / h);
+    pointerInside = true;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { pointerInside = false; });
+  window.addEventListener('blur', () => { pointerInside = false; });
+
+  // ── Layout ─────────────────────────────────────────────────────────────
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight;
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    const size = new THREE.Vector2();
+    renderer.getDrawingBufferSize(size);
+    uniforms.uRes.value.copy(size);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ── Dim as you scroll; quieter on pages other than Home ───────────────
+  const home = document.getElementById('home');
+  const base = home ? 1 : 0.65;
+  function dimOnScroll() {
+    const end = home ? home.offsetTop + home.offsetHeight - window.innerHeight * 0.5 : window.innerHeight * 2;
+    const t = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
+    container.style.opacity = String(base * (1 - 0.45 * t * t));
+  }
+  window.addEventListener('scroll', dimOnScroll, { passive: true });
+  dimOnScroll();
+
+  // ── Loop ───────────────────────────────────────────────────────────────
+  let reveal = 0, revealing = false;
+  if (root.classList.contains('intro')) {
+    document.addEventListener('intro:done', () => { revealing = true; }, { once: true });
+  } else {
+    revealing = true;
+  }
+
+  const clock = new THREE.Clock();
+  let time = 8;  // start mid-motion so the first frame already has shape
+
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    time += dt;
+    if (revealing && reveal < 1) reveal = Math.min(1, reveal + dt / 2.4);
+
+    const m = uniforms.uMouse.value;
+    if (m.x < -5 && pointerInside) m.copy(mouseTarget);
+    m.x += (mouseTarget.x - m.x) * 0.05;
+    m.y += (mouseTarget.y - m.y) * 0.05;
+    uniforms.uPull.value += ((pointerInside ? 1 : 0) - uniforms.uPull.value) * 0.03;
+
+    uniforms.uTime.value = time;
+    uniforms.uReveal.value = 1 - Math.pow(1 - reveal, 3);
     renderer.render(scene, camera);
-}
+  }
 
-document.addEventListener('DOMContentLoaded', () => {
-    init();
-    animate();
-    
-    // Hold the loading state for 1.8 seconds, then burst
-    setTimeout(() => {
-        isLoaded = true;
-        const loadingText = document.getElementById('loading-text');
-
-        // Step 1: freeze the pulse at its current opacity
-        loadingText.style.animation = 'none';
-
-        // Step 2: double rAF ensures the browser commits the above before transitioning
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-            loadingText.style.transition = 'opacity 1.0s cubic-bezier(0.4, 0, 0.2, 1)';
-            loadingText.style.opacity = '0';
-            });
-        });
-
-        // Step 3: only hide after the fade finishes
-        setTimeout(() => {
-            loadingText.style.visibility = 'hidden';
-        }, 1000);
-
-        document.body.classList.remove('is-loading');
-    }, 2800);
-});
+  if (reduceMotion) {
+    const still = () => {
+      uniforms.uTime.value = 20;
+      uniforms.uReveal.value = 1;
+      renderer.render(scene, camera);
+    };
+    window.addEventListener('resize', still);
+    still();
+  } else {
+    renderer.setAnimationLoop(frame);
+  }
+})();

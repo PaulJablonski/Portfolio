@@ -2,10 +2,6 @@
    TABLET  (≤ 860px)
    ═══════════════════════════════════════════════ */
 @media (max-width: 860px) {
-  #about .about-grid {
-    grid-template-columns: 1fr;
-  }
-
   .projects-grid {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
@@ -237,52 +233,12 @@
   }
 
 
-  /* ════════════════════════════
-     ABOUT
-  ════════════════════════════ */
+  .topbar-name { color: inherit; text-decoration: none; }
 
-  /* Show a compact horizontal layout for photo + heading */
-  #about .about-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  /* Restore photo but as a small portrait strip */
-  #about .about-photo {
-    display: flex;
-    width: 100%;
-    height: 200px;
-    aspect-ratio: unset;
-    border-radius: 8px;
-  }
-
-  #about .about-text { gap: 20px; align-items: center;}
-
-  #about .about-text h2 {
-    text-align: center;
-    font-size: 24px;
-    line-height: 1.2;
-  }
-
-  #about .about-bio p {
-    font-size: 13px;
-    line-height: 1.85;
-  }
-
-  #about .about-bio p + p { margin-top: 10px; }
-
-  .hobbies-block.hobbies-full {
-    text-align: center;
-    margin-top: 24px;
-    padding-top: 20px;
-  }
-
-  #about .hobbies-label {
-    text-align: center;
-    font-size: 10px;
-    letter-spacing: 0.22em;
-    margin-bottom: 12px;
+  .intro-pill {
+    height: 46px;
+    font-size: 16px;
+    padding: 0 18px;
   }
 
 
